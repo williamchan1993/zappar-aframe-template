@@ -14,21 +14,25 @@
 </head>
 
 <body>
-  <a-scene tap-place>
+  <a-scene xr-mode-ui="enabled: false">
     <!-- Assets -->
     <a-assets>
-      <!-- Preload your glb here -->
-      <a-asset-item id="wavingModel" src="models/waving.glb"> </a-asset-item>
+      <!-- Preload your glb and image tracking target here -->
+      <a-asset-item id="wavingModel" src="models/waving.glb"></a-asset-item>
+      <a-asset-item id="target-file" src="example-tracking-image.zpt"></a-asset-item>
     </a-assets>
 
     <!-- Ask user for camera permissions, display some text if permission is denied -->
     <a-entity zappar-permissions-ui id="permissions"></a-entity>
+    <!-- Browser compatibility UI -->
+    <a-entity zappar-compatibility-ui id="compatibility"></a-entity>
 
     <a-camera id="camera" zappar-camera />
 
     <a-light type="ambient" intensity="0.6"></a-light>
 
-    <a-entity zappar-instant="placement-mode: true" id="instant-group">
+    <!-- Image tracking group: content appears when the target image is visible -->
+    <a-entity zappar-image="target: #target-file" id="image-group">
       <a-entity light="
             type: directional;
             intensity: 1.2;
@@ -41,17 +45,10 @@
             shadowCameraLeft: -20;
             target: #model" position="4 8 4" shadow></a-entity>
 
-      <a-entity id="model" gltf-model="#wavingModel" animation-mixer="clip: *; loop: repeat; timeScale: 0"
+      <a-entity id="model" gltf-model="#wavingModel" animation-mixer="clip: *; loop: repeat; timeScale: 1"
         shadow="cast: true; receive: false"></a-entity>
-
-      <a-box id="ground" class="cantap" scale="1000 2 1000" position="0 -1 0"
-        material="shader: shadow; transparent: true; opacity: 0.4" shadow="receive: true; cast: false">
-      </a-box>
     </a-entity>
   </a-scene>
-
-  <!-- Some UI for the user to tap to indicate they're happy with the placement -->
-  <button id="zappar-placement-ui">Tap here to place the object</button>
 
   <script type="module" src="/src/main.js"></script>
 </body>

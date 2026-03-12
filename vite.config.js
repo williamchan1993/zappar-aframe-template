@@ -22,6 +22,7 @@ export default defineConfig(({ mode }) => {
       '**/*.webp',
       '**/*.png',
       '**/*.jpg',
+      '**/*.zpt',
     ],
   }
 })
