@@ -5,49 +5,140 @@
   <meta charset="UTF-8" />
   <link rel="icon" type="image/svg+xml" href="/vite.svg" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Zappar A-Frame Template</title>
+  <title>Basketball AR - Zappar</title>
 
   <script src="https://aframe.io/releases/1.4.1/aframe.min.js"></script>
   <script src="https://cdn.jsdelivr.net/gh/donmccurdy/aframe-extras@v7.2.0/dist/aframe-extras.min.js"></script>
-
   <script src="https://libs.zappar.com/zappar-aframe/3.1.0/zappar-aframe.js"></script>
+  <script crossorigin="anonymous" src="https://cdn.8thwall.com/web/aframe/ammo.wasm.js"></script>
+  <script crossorigin="anonymous" src="https://cdn.8thwall.com/web/aframe/aframe-physics-system-4.2.2.min.js"></script>
 </head>
 
 <body>
-  <a-scene xr-mode-ui="enabled: false">
-    <!-- Assets -->
+  <!-- Basketball Instructions Overlay -->
+  <div id="basketball-instructions-overlay" class="basketball-instructions-overlay">
+    <div class="instructions-panel">
+      <h2 class="instructions-title">How to Play</h2>
+      <ul class="instructions-list">
+        <li class="instruction-item">
+          <span class="instruction-icon">👆</span>
+          <span class="instruction-text">
+            <span class="instruction-highlight">Swipe up</span> to throw the
+            basketball toward the hoop
+          </span>
+        </li>
+        <li class="instruction-item">
+          <span class="instruction-icon">↗️</span>
+          <span class="instruction-text">
+            <span class="instruction-highlight">Swipe direction</span>
+            controls where the ball goes - aim for the hoop!
+          </span>
+        </li>
+        <li class="instruction-item">
+          <span class="instruction-icon">💨</span>
+          <span class="instruction-text">
+            <span class="instruction-highlight">Swipe speed</span> determines
+            throw power - longer swipes = stronger throws
+          </span>
+        </li>
+      </ul>
+      <button id="instructions-play-button" class="play-button">Play</button>
+    </div>
+  </div>
+
+  <!-- Redirect Popup -->
+  <div id="redirect-popup" class="redirect-popup">
+    <div class="redirect-panel">
+      <h2 class="redirect-title">Result</h2>
+      <p id="redirect-message"></p>
+      <div class="redirect-buttons">
+        <button id="retry-button" class="redirect-button">Retry</button>
+        <button id="redirect-button" class="redirect-button">Mapxus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Score Toggle Button -->
+  <button id="score-toggle-button" class="score-toggle-button">
+    Show Score
+  </button>
+
+  <!-- Basketball Score UI -->
+  <div id="basketball-score-container" class="basketball-score-container">
+    <div class="score-panel">
+      <button class="score-close-button" id="score-close-button" aria-label="Close Score Panel">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M15 5L5 15M5 5l10 10" stroke="white" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round" />
+        </svg>
+      </button>
+      <h3 class="score-title">Basketball Score</h3>
+      <div class="score-content">
+        <div class="score-item">
+          <div class="score-label">Score</div>
+          <div class="score-value" id="score-value">0</div>
+        </div>
+        <div class="score-divider"></div>
+        <div class="score-item">
+          <div class="score-label">Attempts</div>
+          <div class="score-value" id="attempts-value">0</div>
+        </div>
+      </div>
+      <div class="score-percentage">
+        <div class="percentage-label">Accuracy</div>
+        <div class="percentage-value" id="percentage-value">0%</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Basketball Reset Button UI -->
+  <div id="basketball-reset-container" class="basketball-reset-container">
+    <button id="reset-button" class="reset-button" aria-label="Reset Game">
+      <img src="icons/replay.png" alt="Reset" />
+    </button>
+  </div>
+
+  <a-scene xr-mode-ui="enabled: false" renderer="colorManagement:true"
+    physics="driver: ammo; debug: false; gravity: 0 -9.8 0" basketball-start>
     <a-assets>
-      <!-- Preload your glb and image tracking target here -->
-      <a-asset-item id="wavingModel" src="models/waving.glb"></a-asset-item>
+      <a-asset-item id="ballModel" src="models/ball.glb"></a-asset-item>
+      <a-asset-item id="basketballHoopModel" src="models/basketball_hoop.glb"></a-asset-item>
       <a-asset-item id="target-file" src="example-tracking-image.zpt"></a-asset-item>
     </a-assets>
 
-    <!-- Ask user for camera permissions, display some text if permission is denied -->
     <a-entity zappar-permissions-ui id="permissions"></a-entity>
-    <!-- Browser compatibility UI -->
     <a-entity zappar-compatibility-ui id="compatibility"></a-entity>
 
-    <a-camera id="camera" zappar-camera />
+    <a-camera id="camera" zappar-camera>
+      <a-entity id="ball" gltf-model="#ballModel" position="0 -1.5 -2" rotation="0 0 0" scale="0.0033 0.0033 0.0033"
+        shadow="receive: false" ball-throw></a-entity>
+    </a-camera>
 
     <a-light type="ambient" intensity="0.6"></a-light>
 
-    <!-- Image tracking group: content appears when the target image is visible -->
-    <a-entity zappar-image="target: #target-file" id="image-group">
-      <a-entity light="
-            type: directional;
-            intensity: 1.2;
-            castShadow: true;
-            shadowMapHeight: 2048;
-            shadowMapWidth: 2048;
-            shadowCameraTop: 20;
-            shadowCameraBottom: -20;
-            shadowCameraRight: 20;
-            shadowCameraLeft: -20;
-            target: #model" position="4 8 4" shadow></a-entity>
+    <!-- Image tracking: hoop anchored to tracked image. Shown when tracking starts, not hidden when lost. -->
+    <a-entity zappar-image="target: #target-file" id="image-group" visible="false">
+      <a-entity light="type: directional; intensity: 0.6; castShadow: true;" position="1 2 1"></a-entity>
 
-      <a-entity id="model" gltf-model="#wavingModel" animation-mixer="clip: *; loop: repeat; timeScale: 1"
-        shadow="cast: true; receive: false"></a-entity>
+      <!-- Basketball hoop (position relative to tracked image center) -->
+      <a-entity id="basketball-hoop" gltf-model="#basketballHoopModel" position="0 0 0" rotation="0 -90 0"
+        scale="1.5 1.5 1.5" basketball-score-detector hoop-physics-colliders shadow="">
+        <a-box id="backboard-collider" name="backboard" height="2" width="0.5" depth="3.25" position="0 1.5 0"
+          material="transparent: true; opacity: 0">
+        </a-box>
+        <a-entity id="hoop-collider"
+          geometry="primitive: cylinder; radius: 0.69; height: 1; openEnded: true; segmentsRadial: 8; segmentsHeight: 1"
+          position="0.95 0.35 0" material="side: double; color: #4CC3D9; transparent: true; opacity: 0.2;">
+          <a-circle id="score-detection" rotation="90 0 0" radius="0.65" position="0 0.3 0"
+            material="side: double; transparent: true; opacity: 0; depthWrite: false"></a-circle>
+        </a-entity>
+      </a-entity>
     </a-entity>
+
+    <!-- Ground (visual only). Miss/reset is handled by ball-throw groundY. -->
+    <a-box id="ground" scale="1000 2 1000" position="0 -1 0" material="shader: shadow; transparent: true; opacity: 0.4"
+      shadow>
+    </a-box>
   </a-scene>
 
   <script type="module" src="/src/main.js"></script>

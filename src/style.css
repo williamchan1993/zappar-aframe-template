@@ -4,4 +4,478 @@ body {
   padding: 0;
   width: 100%;
   height: 100%;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Basketball Instructions Panel */
+.basketball-instructions-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.5s ease, visibility 0.5s ease;
+}
+
+.basketball-instructions-overlay.visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+.instructions-panel {
+  background-color: rgba(20, 20, 20, 0.95);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  border-radius: 20px;
+  padding: 40px;
+  max-width: 500px;
+  width: 90%;
+  text-align: center;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+.instructions-title {
+  color: #4cc3d9;
+  font-size: 28px;
+  font-weight: bold;
+  margin: 0 0 30px 0;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+.instructions-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 30px 0;
+  text-align: left;
+}
+
+.instruction-item {
+  color: #fff;
+  font-size: 18px;
+  line-height: 1.6;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+}
+
+.instruction-icon {
+  color: #4cc3d9;
+  font-size: 24px;
+  flex-shrink: 0;
+  margin-top: -2px;
+}
+
+.instruction-text {
+  flex: 1;
+}
+
+.instruction-highlight {
+  color: #4cc3d9;
+  font-weight: 600;
+}
+
+.play-button {
+  background: linear-gradient(135deg, #4cc3d9 0%, #3aa5b5 100%);
+  border: none;
+  border-radius: 50px;
+  color: white;
+  font-size: 20px;
+  font-weight: bold;
+  padding: 15px 50px;
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(76, 195, 217, 0.4);
+}
+
+.play-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(76, 195, 217, 0.6);
+}
+
+.play-button:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 10px rgba(76, 195, 217, 0.4);
+}
+
+.basketball-instructions-overlay.fade-out {
+  animation: fadeOut 0.5s ease forwards;
+}
+
+@keyframes fadeOut {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@media (max-width: 480px) {
+  .instructions-panel {
+    padding: 30px 20px;
+  }
+  .instructions-title {
+    font-size: 24px;
+    margin-bottom: 25px;
+  }
+  .instruction-item {
+    font-size: 16px;
+    margin-bottom: 15px;
+  }
+  .instruction-icon {
+    font-size: 20px;
+  }
+  .play-button {
+    font-size: 18px;
+    padding: 12px 40px;
+  }
+}
+
+/* Basketball Reset Button */
+.basketball-reset-container {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 100;
+  display: none;
+}
+
+.basketball-reset-container.visible {
+  display: block;
+}
+
+.reset-button {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background-color: rgba(0, 0, 0, 0.7);
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+  position: relative;
+  overflow: hidden;
+}
+
+.reset-button:hover {
+  background-color: rgba(0, 0, 0, 0.85);
+  border-color: rgba(255, 255, 255, 0.5);
+  transform: scale(1.05);
+  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.4);
+}
+
+.reset-button:active {
+  transform: scale(0.95);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+}
+
+.reset-button img {
+  width: 30px;
+  height: 30px;
+  filter: brightness(0) invert(1);
+  transition: transform 0.3s ease;
+}
+
+.reset-button:hover img {
+  transform: rotate(-360deg);
+}
+
+@media (max-width: 480px) {
+  .basketball-reset-container {
+    bottom: 15px;
+    right: 15px;
+  }
+  .reset-button {
+    width: 50px;
+    height: 50px;
+  }
+  .reset-button img {
+    width: 25px;
+    height: 25px;
+  }
+}
+
+/* Basketball Score UI */
+.basketball-score-container {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+  display: none;
+}
+
+.basketball-score-container.visible {
+  display: block;
+}
+
+.score-toggle-button {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 101;
+  border: 3px solid white;
+  border-radius: 25px;
+  padding: 10px 20px;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(5px);
+  background-color: rgba(0, 0, 0, 0.3);
+}
+
+.score-toggle-button:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  transform: translateX(-50%) scale(1.05);
+}
+
+.score-toggle-button:active {
+  transform: translateX(-50%) scale(0.95);
+}
+
+.score-toggle-button.hidden {
+  display: none;
+}
+
+.score-toggle-button.glow {
+  animation: basketballButtonGlow 1s ease-out;
+}
+
+@keyframes basketballButtonGlow {
+  0% {
+    box-shadow: 0 0 5px rgba(76, 195, 217, 0.8), 0 0 10px rgba(76, 195, 217, 0.6), 0 0 15px rgba(76, 195, 217, 0.4);
+    border-color: #4cc3d9;
+    background-color: rgba(76, 195, 217, 0.2);
+  }
+  50% {
+    box-shadow: 0 0 20px rgba(76, 195, 217, 0.9), 0 0 30px rgba(76, 195, 217, 0.7), 0 0 40px rgba(76, 195, 217, 0.5);
+    border-color: #4cc3d9;
+    background-color: rgba(76, 195, 217, 0.3);
+    transform: translateX(-50%) scale(1.1);
+  }
+  100% {
+    box-shadow: none;
+    border-color: white;
+    background-color: rgba(0, 0, 0, 0.3);
+    transform: translateX(-50%) scale(1);
+  }
+}
+
+.score-panel {
+  position: relative;
+  background-color: rgba(0, 0, 0, 0.7);
+  border: 2px solid rgb(255, 255, 255);
+  border-radius: 15px;
+  padding: 15px 25px;
+  min-width: 260px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(5px);
+}
+
+.score-close-button {
+  position: absolute;
+  top: 5px;
+  right: 10px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 2.5px;
+  transition: all 0.2s ease;
+  opacity: 0.7;
+}
+
+.score-close-button:hover {
+  opacity: 1;
+  transform: scale(1.1);
+}
+
+.score-close-button svg {
+  display: block;
+}
+
+.score-close-button svg path {
+  stroke: white;
+  transition: stroke 0.2s ease;
+}
+
+.score-close-button:hover svg path {
+  stroke: #4cc3d9;
+}
+
+.score-title {
+  text-align: center;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  opacity: 0.8;
+  margin: 0 0 15px 0;
+}
+
+.basketball-score-container .score-content {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+}
+
+.basketball-score-container .score-item {
+  min-width: 80px;
+  text-align: center;
+  color: #fff;
+}
+
+.basketball-score-container .score-label {
+  font-size: 12px;
+  text-transform: uppercase;
+  opacity: 0.7;
+  letter-spacing: 1px;
+}
+
+.basketball-score-container .score-value {
+  font-size: 32px;
+  font-weight: bold;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.basketball-score-container .score-divider {
+  width: 1px;
+  height: 40px;
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+.score-percentage {
+  text-align: center;
+  padding-top: 10px;
+  margin-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.percentage-label {
+  font-size: 11px;
+  color: #fff;
+  opacity: 0.7;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.percentage-value {
+  font-size: 20px;
+  font-weight: bold;
+  color: #4cc3d9;
+}
+
+.basketball-score-container .score-value.score-change {
+  animation: basketballScoreUpdate 0.5s ease-out;
+}
+
+@keyframes basketballScoreUpdate {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.3);
+    color: #4cc3d9;
+  }
+  100% {
+    transform: scale(1);
+    color: #fff;
+  }
+}
+
+@media (max-width: 480px) {
+  .basketball-score-container {
+    top: 10px;
+  }
+  .score-panel {
+    padding: 10px 20px;
+    min-width: 260px;
+  }
+  .basketball-score-container .score-value {
+    font-size: 24px;
+  }
+  .percentage-value {
+    font-size: 16px;
+  }
+  .score-toggle-button {
+    top: 70px;
+    font-size: 12px;
+    padding: 8px 16px;
+  }
+}
+
+/* Redirect Popup */
+.redirect-popup {
+  display: none;
+  justify-content: center;
+  align-items: center;
+  position: fixed;
+  z-index: 999;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.8);
+}
+
+.redirect-panel {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  background-color: white;
+  gap: 1rem;
+  height: fit-content;
+  width: 80%;
+  max-width: 450px;
+  padding: 1rem;
+  border-radius: 8px;
+}
+
+#redirect-message {
+  text-align: center;
+  margin: 0;
+  padding: 0;
+  font-size: 1.1rem;
+}
+
+.redirect-buttons {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.redirect-button {
+  background-color: rgba(73, 139, 245, 0.89);
+  color: white;
+  border-radius: 4px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  width: 120px;
+  height: 40px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
 }
