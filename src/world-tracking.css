@@ -1,0 +1,113 @@
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.world-tuning-panel {
+  position: absolute;
+  left: 50%;
+  bottom: 220px;
+  transform: translateX(-50%);
+  z-index: 10;
+  box-sizing: border-box;
+  width: min(92vw, 320px);
+  padding: 12px 14px;
+  border-radius: 8px;
+  background-color: rgba(0, 0, 0, 0.82);
+  color: #fff;
+  font-family: sans-serif;
+  font-size: 0.8rem;
+}
+
+.world-tuning-row {
+  display: grid;
+  grid-template-columns: 72px 1fr 44px;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.world-tuning-row:last-child {
+  margin-bottom: 0;
+}
+
+.world-tuning-row--model-switch {
+  grid-template-columns: 72px 1fr;
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.world-model-switch-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.world-model-switch {
+  margin: 0;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 6px;
+  background: rgba(76, 195, 217, 0.25);
+  color: #fff;
+  font-family: sans-serif;
+  font-size: 0.78rem;
+  cursor: pointer;
+  border: 1px solid rgba(76, 195, 217, 0.5);
+}
+
+.world-model-switch:hover {
+  background: rgba(76, 195, 217, 0.4);
+}
+
+.world-model-switch:active {
+  transform: scale(0.98);
+}
+
+.world-model-switch-name {
+  font-variant-numeric: tabular-nums;
+  color: #cfefff;
+  min-width: 4.5rem;
+  text-align: right;
+}
+
+.world-tuning-label {
+  margin: 0;
+  font-weight: 500;
+}
+
+.world-tuning-slider {
+  width: 100%;
+  min-height: 28px;
+  margin: 0;
+  cursor: pointer;
+}
+
+.world-tuning-value {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: #cfefff;
+}
+
+#zappar-placement-ui {
+  position: absolute;
+  bottom: 88px;
+  width: 200px;
+  left: calc(50% - 100px);
+
+  background-color: rgba(0, 0, 0, 0.8);
+  color: white;
+  text-align: center;
+  font-family: sans-serif;
+  padding: 10px;
+  border-radius: 5px;
+  cursor: pointer;
+  z-index: 10;
+  font-size: 0.85rem;
+}
