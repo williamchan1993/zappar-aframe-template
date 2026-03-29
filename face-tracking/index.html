@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="../vite.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Face tracking – Zappar Universal AR (A-Frame)</title>
+
+  <script src="https://aframe.io/releases/1.4.1/aframe.min.js"></script>
+  <script src="https://libs.zappar.com/zappar-aframe/3.1.0/zappar-aframe.js"></script>
+</head>
+
+<body>
+  <!-- Demo UI (outside scene) -->
+  <div id="face-demo-ui" class="face-demo-ui">
+    <h1 class="face-demo-title">Face tracking demo</h1>
+    <p class="face-demo-hint">Front camera + <code>user-camera-mirror-mode: poses</code> (aligns 3D with the mirrored preview). Landmarks: <strong>user</strong> left/right.</p>
+
+    <fieldset class="face-demo-fieldset">
+      <legend>Show / hide</legend>
+      <label class="face-demo-check"><input type="checkbox" id="toggle-landmarks" checked /> Landmark markers (13)</label>
+      <label class="face-demo-check"><input type="checkbox" id="toggle-face-mesh-default" checked /> Face mesh (default)</label>
+      <label class="face-demo-check"><input type="checkbox" id="toggle-face-mesh-fullhead" /> Face mesh (full-head-simplified)</label>
+      <label class="face-demo-check"><input type="checkbox" id="toggle-demo-sphere" checked /> Gold sphere (top of active face mesh)</label>
+    </fieldset>
+
+    <div class="face-demo-log-wrap">
+      <div class="face-demo-log-title">Events (<code>zappar-visible</code> / <code>zappar-notvisible</code>)</div>
+      <pre id="face-event-log" class="face-demo-log" aria-live="polite"></pre>
+    </div>
+  </div>
+
+  <a-scene>
+    <!-- Do not put <script> inside <a-assets>: A-Frame waits on each child and can hit the default 3000ms timeout. -->
+
+    <a-entity zappar-permissions-ui id="permissions"></a-entity>
+    <a-entity zappar-compatibility-ui id="compatibility"></a-entity>
+
+    <!-- Selfie + mirrored poses so 3D lines up with the front-camera video (Zappar camera setup) -->
+    <a-camera zappar-camera="user-facing: true; user-camera-mirror-mode: poses"></a-camera>
+
+    <a-light type="ambient" intensity="0.8"></a-light>
+
+    <!-- Core: coordinate origin at head center; +X right, +Y up, +Z toward camera -->
+    <a-entity zappar-face id="face-anchor">
+      <a-entity id="face-mesh-default-group">
+        <!-- Solid material avoids a-assets / SVG texture edge cases that can block scene init -->
+        <a-entity
+          id="face-mesh-default-geometry"
+          geometry="primitive: face-mesh; face: #face-anchor; fill-mouth: true; fill-eye-left: true; fill-eye-right: true"
+          material="color: #e91e8c; transparent: true; opacity: 0.8"></a-entity>
+      </a-entity>
+
+      <a-entity id="face-mesh-fullhead-group" visible="false">
+        <a-entity
+          id="face-mesh-fullhead-geometry"
+          geometry="primitive: face-mesh; face: #face-anchor; model: full-head-simplified; fill-mouth: true; fill-eye-left: true; fill-eye-right: true; fill-neck: true"
+          material="color: #4CC3D9; transparent: true; opacity: 0.45"></a-entity>
+      </a-entity>
+
+      <!-- Position updated each frame from highest vertex of visible face-mesh (see face-tracking.js) -->
+      <a-entity id="demo-sphere-marker">
+        <a-sphere radius="0.026" color="#FFC107" roughness="0.5" metalness="0.1"></a-sphere>
+      </a-entity>
+    </a-entity>
+
+    <!-- Landmarks: siblings of zappar-face, not children (per docs) -->
+    <a-entity id="landmarks-container">
+      <a-entity zappar-face-landmark="face: #face-anchor; target: eye-left">
+        <a-box width="0.045" height="0.045" depth="0.045" color="#e74c3c" position="0 0 0"></a-box>
+      </a-entity>
+      <a-entity zappar-face-landmark="face: #face-anchor; target: eye-right">
+        <a-box width="0.045" height="0.045" depth="0.045" color="#c0392b" position="0 0 0"></a-box>
+      </a-entity>
+      <a-entity zappar-face-landmark="face: #face-anchor; target: ear-left">
+        <a-box width="0.04" height="0.04" depth="0.04" color="#9b59b6" position="0 0 0"></a-box>
+      </a-entity>
+      <a-entity zappar-face-landmark="face: #face-anchor; target: ear-right">
+        <a-box width="0.04" height="0.04" depth="0.04" color="#8e44ad" position="0 0 0"></a-box>
+      </a-entity>
+      <a-entity zappar-face-landmark="face: #face-anchor; target: nose-bridge">
+        <a-box width="0.035" height="0.035" depth="0.035" color="#f1c40f" position="0 0 0"></a-box>
+      </a-entity>
+      <a-entity zappar-face-landmark="face: #face-anchor; target: nose-tip">
+        <a-box width="0.04" height="0.04" depth="0.04" color="#f39c12" position="0 0 0"></a-box>
+      </a-entity>
+      <a-entity zappar-face-landmark="face: #face-anchor; target: nose-base">
+        <a-box width="0.035" height="0.035" depth="0.035" color="#d68910" position="0 0 0"></a-box>
+      </a-entity>
+      <a-entity zappar-face-landmark="face: #face-anchor; target: lip-top">
+        <a-box width="0.035" height="0.035" depth="0.035" color="#2ecc71" position="0 0 0"></a-box>
+      </a-entity>
+      <a-entity zappar-face-landmark="face: #face-anchor; target: mouth-center">
+        <a-box width="0.035" height="0.035" depth="0.035" color="#27ae60" position="0 0 0"></a-box>
+      </a-entity>
+      <a-entity zappar-face-landmark="face: #face-anchor; target: lip-bottom">
+        <a-box width="0.035" height="0.035" depth="0.035" color="#1e8449" position="0 0 0"></a-box>
+      </a-entity>
+      <a-entity zappar-face-landmark="face: #face-anchor; target: chin">
+        <a-box width="0.04" height="0.04" depth="0.04" color="#3498db" position="0 0 0"></a-box>
+      </a-entity>
+      <a-entity id="landmark-eyebrow-left" zappar-face-landmark="face: #face-anchor; target: eyebrow-left">
+        <a-box width="0.035" height="0.035" depth="0.035" color="#1abc9c" position="0 0 0"></a-box>
+      </a-entity>
+      <a-entity id="landmark-eyebrow-right" zappar-face-landmark="face: #face-anchor; target: eyebrow-right">
+        <a-box width="0.035" height="0.035" depth="0.035" color="#16a085" position="0 0 0"></a-box>
+      </a-entity>
+    </a-entity>
+  </a-scene>
+
+  <script type="module" src="/src/face-tracking.js"></script>
+</body>
+
+</html>

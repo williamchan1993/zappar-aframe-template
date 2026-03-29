@@ -23,6 +23,7 @@ export default defineConfig(({ mode }) => {
         input: {
           main: path.resolve(__dirname, 'index.html'),
           worldTracking: path.resolve(__dirname, 'world-tracking/index.html'),
+          faceTracking: path.resolve(__dirname, 'face-tracking/index.html'),
         },
       },
     },
@@ -35,6 +36,7 @@ export default defineConfig(({ mode }) => {
       '**/*.png',
       '**/*.jpg',
       '**/*.zpt',
+      '**/*.svg',
     ],
   }
 })

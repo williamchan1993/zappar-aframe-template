@@ -138,3 +138,13 @@ Instant World / 映像 AR 全般に共通し、**実機のパフォーマンス�
 | ビルド          | `vite.config.js` の `rollupOptions.input` に `world-tracking/index.html` |
 
 ---
+
+## **8. 確認チェックリスト（Instant ページ）**
+
+- [ ] `https://…/world-tracking/` で **カメラ許可**が出る
+- [ ] **配置** → **再生（lift）** のトグルでアニメが意図どおり
+- [ ] **モデル切替**で全ロスターが表示され、**§5 の HTML パース警告が出ない**
+- [ ] **回転・スケール**スライダーがモデルに反映される
+- [ ] `yarn build` で **`world-tracking/index.html` が dist に含まれる**
+
+---
